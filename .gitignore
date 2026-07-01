@@ -1,0 +1,8 @@
+# Claude Code local settings
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+
+# 不纳入仓库的本地文件
+main.uml
