@@ -4,3 +4,5 @@
 # 再显式放行需要纳入仓库的文件
 !.gitignore
 !README.md
+!assets/
+!assets/**
