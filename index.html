@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PossOnto | Governed KG-RAG</title>
+  <meta name="description" content="PossOnto turns enterprise documents into governed knowledge graphs for high-recall, zero-hallucination, domain-bounded RAG.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #102033;
+      --muted: #617083;
+      --line: #d9e2ec;
+      --bg: #f5f8fb;
+      --paper: #ffffff;
+      --navy: #08285a;
+      --teal: #087b83;
+      --green: #16805d;
+      --amber: #bd7900;
+      --red: #a63838;
+      --blue-soft: #edf5ff;
+      --teal-soft: #eefafb;
+      --green-soft: #eaf8f1;
+      --amber-soft: #fff5df;
+      --red-soft: #fff0f0;
+      --shadow: 0 18px 55px rgba(8, 40, 90, .11);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.58;
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 21px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      padding: 7px 9px;
+      border-radius: 7px;
+    }
+
+    nav a:hover { background: #eaf0f7; color: var(--ink); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(420px, 1.12fr);
+      gap: 30px;
+      align-items: center;
+      margin: 18px 0 28px;
+    }
+
+    .hero-copy {
+      display: grid;
+      align-content: center;
+      padding: 12px 0;
+    }
+
+    .eyebrow {
+      color: var(--teal);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: clamp(34px, 4vw, 54px);
+      line-height: 1.04;
+      letter-spacing: 0;
+      color: var(--navy);
+      max-width: 780px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 18px;
+      margin-top: 18px;
+      max-width: 720px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border-radius: 7px;
+      padding: 0 15px;
+      border: 1px solid var(--navy);
+      background: var(--navy);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .button.secondary {
+      background: #fff;
+      color: var(--navy);
+    }
+
+    .hero-panel {
+      min-width: 0;
+    }
+
+    .browser {
+      background: #fbfdff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .browser-bar {
+      min-height: 42px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .address {
+      margin-left: 4px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .screen-body {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .screenshot-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px;
+    }
+
+    .question {
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .answer {
+      color: #25344a;
+      font-size: 14px;
+    }
+
+    .answer mark {
+      background: #fff2a8;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .evidence-row {
+      margin-top: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .evidence {
+      border-left: 3px solid #d7dfe8;
+      padding-left: 9px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tagline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 42px;
+    }
+
+    .pillar {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      min-height: 145px;
+    }
+
+    .pillar strong {
+      display: block;
+      color: var(--navy);
+      font-size: 20px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .pillar p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin: 0 0 16px;
+    }
+
+    .section-head h2 {
+      color: var(--navy);
+      font-size: 30px;
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      max-width: 600px;
+      font-size: 15px;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .story {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .story h3 {
+      color: var(--navy);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .story p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .workflow {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 42px;
+    }
+
+    .workflow-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfdff;
+      min-height: 130px;
+    }
+
+    .step b {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .step span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .scenarios {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .scenario {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scenario-top {
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 9px;
+    }
+
+    .badge {
+      width: max-content;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .badge.recall { background: var(--teal-soft); color: var(--teal); }
+    .badge.grounded { background: var(--green-soft); color: var(--green); }
+    .badge.boundary { background: var(--red-soft); color: var(--red); }
+    .badge.flywheel { background: var(--amber-soft); color: var(--amber); }
+
+    .scenario h3 {
+      color: var(--navy);
+      font-size: 16px;
+      line-height: 1.28;
+    }
+
+    .scenario p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .shot-slot {
+      margin: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      min-height: 278px;
+      overflow: hidden;
+      text-align: left;
+      color: var(--ink);
+    }
+
+    .qa-window {
+      min-height: 278px;
+      display: flex;
+      flex-direction: column;
+      background: #fbfdff;
+    }
+
+    .qa-bar {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--line);
+      background: #f7fafc;
+    }
+
+    .qa-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex: 0 0 auto;
+    }
+
+    .qa-address {
+      min-width: 0;
+      flex: 1;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      padding: 3px 8px;
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .qa-body {
+      padding: 11px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .qa-question {
+      color: var(--navy);
+      font-weight: 850;
+      font-size: 13px;
+      line-height: 1.28;
+    }
+
+    .qa-answer {
+      color: #25344a;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .qa-answer mark {
+      background: #fff2a8;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .qa-evidence {
+      border-left: 3px solid #d7dfe8;
+      padding-left: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .qa-evidence strong {
+      color: var(--navy);
+    }
+
+    .qa-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .qa-pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--muted);
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .qa-pill.ok { color: var(--green); background: var(--green-soft); border-color: #bee8d4; }
+    .qa-pill.warn { color: var(--amber); background: var(--amber-soft); border-color: #f1d394; }
+    .qa-pill.stop { color: var(--red); background: var(--red-soft); border-color: #efcaca; }
+    .qa-pill.trace { color: var(--teal); background: var(--teal-soft); border-color: #bbe7ea; }
+
+    .shot-image {
+      display: block;
+      width: calc(100% - 28px);
+      height: auto;
+      margin: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .mini-ui {
+      margin: 0 14px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fbfdff;
+      font-size: 12px;
+    }
+
+    .mini-ui div {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .mini-ui div:last-child { border-bottom: 0; }
+
+    .mini-ui b { color: var(--navy); }
+
+    .replace-note {
+      margin: auto 14px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .infographic {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 42px;
+    }
+
+    .infographic img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: block;
+      background: #fff;
+    }
+
+    .cta {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 8px;
+      padding: 26px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .cta h2 {
+      font-size: 27px;
+      line-height: 1.15;
+    }
+
+    .cta p {
+      color: #d8e6f7;
+      margin-top: 8px;
+      max-width: 720px;
+    }
+
+    .cta .button {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 6px 0 28px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+    }
+
+    @media (max-width: 1040px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; }
+      .tagline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workflow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .shell { padding: 16px; }
+      .topbar { align-items: flex-start; }
+      nav { display: none; }
+      .brand span { white-space: normal; }
+      h1 { font-size: clamp(38px, 13vw, 58px); }
+      .hero-copy { padding: 8px 0 0; }
+      .tagline, .story-grid, .workflow-steps, .scenarios, .cta {
+        grid-template-columns: 1fr;
+      }
+      .section-head {
+        display: grid;
+        align-items: start;
+      }
+      .cta .button { width: max-content; }
+      footer { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand" aria-label="PossOnto">
+        <div class="mark">P</div>
+        <div>
+          <strong>PossOnto</strong>
+          <span>Governed KG-RAG for evidence-bound enterprise answers</span>
+        </div>
+      </div>
+      <nav aria-label="Page navigation">
+        <a href="#advantages">优势</a>
+        <a href="#scenarios">问答场景</a>
+        <a href="#workflow">治理飞轮</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">From retrieval to governed reasoning</p>
+          <h1 id="hero-title">让企业文档问答可召回、可拒答、可追溯。</h1>
+          <p class="lead">PossOnto 把 PDF、说明书、图纸和流程文档治理成带证据、关系和审查状态的知识图谱。模型负责表达，图谱负责约束，证据负责落地。</p>
+          <div class="hero-actions">
+            <a class="button" href="#scenarios">查看场景卡片</a>
+            <a class="button secondary" href="#workflow">了解治理流程</a>
+          </div>
+        </div>
+
+        <div class="hero-panel" aria-label="Screenshot style preview">
+          <div class="browser">
+            <div class="browser-bar">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="address">127.0.0.1:8788 / PossOnto workspace QA</span>
+            </div>
+            <div class="screen-body">
+              <div class="screenshot-card">
+                <div class="question">HDMI ARC 是否通过 Bluetooth 连接？</div>
+                <p class="answer"><mark>不是。</mark>系统命中两个内部节点，但没有找到“HDMI ARC 通过 Bluetooth”的合法关系边；证据显示它们属于不同连接方式。</p>
+                <div class="evidence-row">
+                  <div class="evidence">[manual.md#24] HDMI ARC / Optical 物理端口</div>
+                  <div class="evidence">[manual.md#48] Bluetooth 移动设备连接</div>
+                </div>
+              </div>
+              <div class="screenshot-card">
+                <div class="question">天空为什么是蓝色？</div>
+                <p class="answer">与本产品业务支持范围无关。没有命中知识拓扑入口，系统拒绝用模型常识越界回答。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="advantages" class="tagline" aria-label="PossOnto advantages">
+        <div class="pillar">
+          <strong>全召回</strong>
+          <p>向量检索之外，沿实体、章节、关系和图像证据扩展，找回 top-k 容易漏掉的相关证据。</p>
+        </div>
+        <div class="pillar">
+          <strong>零幻觉</strong>
+          <p>答案必须落在文本、图像或 KG 边的证据链上；关系不存在时直接标记不支持。</p>
+        </div>
+        <div class="pillar">
+          <strong>领域边界</strong>
+          <p>先判断是否命中业务拓扑，再决定回答、拒答或标注为手册外相关扩展。</p>
+        </div>
+        <div class="pillar">
+          <strong>治理飞轮</strong>
+          <p>真实问题暴露别名、缺边和证据缺口；修正进入 registry、patch、eval，真相持续累积。</p>
+        </div>
+      </section>
+
+      <section class="story-grid" aria-label="Positioning">
+        <article class="story">
+          <h3>不是把更多文本塞进 prompt</h3>
+          <p>普通 RAG 依赖相似度；PossOnto 先把知识变成受治理的拓扑，再让运行时验证节点、关系、证据和回答策略。</p>
+        </article>
+        <article class="story">
+          <h3>不是让模型自由推理</h3>
+          <p>模型可以提出候选解释，但不能绕过 KG 的关系门、领域门和 citation 检查。hard constraints 留在系统里。</p>
+        </article>
+      </section>
+
+      <section id="scenarios" aria-labelledby="scenarios-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Evidence-bound QA scenes</p>
+            <h2 id="scenarios-title">用真实问题展示 PossOnto 的边界与能力</h2>
+          </div>
+          <p>这些场景覆盖企业文档问答里最容易出错的地方：召回不全、证据缺失、越界回答、关系误判，以及真实使用中持续积累的治理信号。</p>
+        </div>
+
+        <div class="scenarios">
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge recall">全召回</span>
+              <h3>这个设备有哪些输入端口？</h3>
+              <p>展示端口、章节、证据片段和页图同时返回，而不是只命中一个相似 chunk。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-input-ports.png" data-alt="PossOnto QA screenshot: input ports">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">127.0.0.1:8788 / tvspeaker workspace</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">该设备有哪些输入端口？</div>
+                  <div class="qa-answer"><mark>HDMI IN、Optical IN、AUX IN、USB、BASS、POWER</mark> 都被召回；后面板还区分左右声道和低音模块接口。</div>
+                  <div class="qa-evidence"><strong>[tvspeaker.md#37]</strong> 后部端口面板：HDMI IN / Optical IN / AUX IN / USB...</div>
+                  <div class="qa-evidence"><strong>[page render]</strong> 页图同步定位，接口标签可视觉核验。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill ok">evidence(5)</span>
+                    <span class="qa-pill trace">topology hit</span>
+                    <span class="qa-pill trace">visual refs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> HDMI ARC / Optical / AUX / USB / BASS / POWER</div>
+              <div><b>Proof:</b> 多证据召回、引用原文高亮</div>
+            </div>
+          </article>
+
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge grounded">零幻觉</span>
+              <h3>扬声器最大音量多少 dB？最大功率多少？</h3>
+              <p>展示系统区分“手册没有给出声压/音频功率”和“只给了 RF 发射功率/输入功耗”。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-no-db-power.png" data-alt="PossOnto QA screenshot: no dB or output power evidence">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">PossOnto QA / answer bounded by manual</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">扬声器最大音量多少 dB？最大功率多少？</div>
+                  <div class="qa-answer"><mark>手册没有给出声压级或音频输出功率。</mark> 检索到的 &lt;20 dBm EIRP 是无线发射功率，36 W 是输入额定值，不等同于扬声器输出。</div>
+                  <div class="qa-evidence"><strong>[tvspeaker.md#49]</strong> 低功率射频材料技术规范：最大传输功率低于 20 dBm EIRP。</div>
+                  <div class="qa-evidence"><strong>[label spec]</strong> electrical rating 可作为相关证据，但不能回答音量 dB。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill stop">no answer in manual</span>
+                    <span class="qa-pill warn">related-only evidence</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> 不编造 dB / watt 输出</div>
+              <div><b>Proof:</b> 证据引用显示不是同一个物理量</div>
+            </div>
+          </article>
+
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge boundary">领域边界</span>
+              <h3>天空为什么是蓝色？</h3>
+              <p>展示完全无关问题没有命中拓扑入口，系统不把通用知识当产品答案。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-off-topic-sky.png" data-alt="PossOnto QA screenshot: off-topic verdict">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">domain gate / no topology entry</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">天空为什么是蓝色？</div>
+                  <div class="qa-answer"><mark>这个问题和本书/产品支持范围无关。</mark> 系统没有命中导航图开头节点，因此拒绝把通用知识包装成产品答案。</div>
+                  <div class="qa-evidence"><strong>Navigation</strong> no topic anchor, no section path, no evidence candidate above threshold。</div>
+                  <div class="qa-evidence"><strong>Policy</strong> 可回答“手册没有提供”，也可拒绝“完全无关”，两者分开处理。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill stop">off_topic</span>
+                    <span class="qa-pill stop">no topology entry</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> 与本产品支持范围无关</div>
+              <div><b>Proof:</b> 无拓扑路径，无业务 anchor</div>
+            </div>
+          </article>
+
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge grounded">关系门</span>
+              <h3>HDMI ARC 是否通过 Bluetooth 连接？</h3>
+              <p>展示两个节点都存在，但用户假设的关系边不成立，系统能拒绝错误连接。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-relation-gate.png" data-alt="PossOnto QA screenshot: relation gate">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">relation gate / HDMI ARC vs Bluetooth</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">HDMI ARC 是否通过 Bluetooth 连接？</div>
+                  <div class="qa-answer"><mark>不是。</mark> HDMI ARC 和 Bluetooth 都在图谱内，但 KG 没有“ARC 通过 Bluetooth”的合法边；证据显示它们是独立连接方式。</div>
+                  <div class="qa-evidence"><strong>[tvspeaker.md#24]</strong> HDMI ARC / Optical 属于电视背面的物理音频端口。</div>
+                  <div class="qa-evidence"><strong>[tvspeaker.md#48]</strong> Bluetooth 用于移动设备无线连接与故障排除。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill ok">nodes_found</span>
+                    <span class="qa-pill stop">relation_not_supported</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> HDMI ARC 是有线 HDMI；Bluetooth 是无线连接</div>
+              <div><b>Proof:</b> Relation Gate / evidence split</div>
+            </div>
+          </article>
+
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge flywheel">治理飞轮</span>
+              <h3>如何连接 CD 播放器？</h3>
+              <p>展示真实用户问题触发语义入口补丁：CD 机不在书中，但属于外部音频源。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-cd-player-flywheel.png" data-alt="PossOnto QA screenshot: CD player governance flywheel">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">semantic alias / governance flywheel</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">如何连接 CD 播放器？</div>
+                  <div class="qa-answer">手册没有直接写 “CD player”。系统先把它归入 <mark>外部音频源</mark>，再建议核对设备输出接口是否匹配 AUX / Optical / HDMI。</div>
+                  <div class="qa-evidence"><strong>Path</strong> CD player -> audio source -> input ports -> AUX / Optical / HDMI。</div>
+                  <div class="qa-evidence"><strong>Review signal</strong> 可生成 alias patch，下一次同类问法直接命中。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill warn">manual not explicit</span>
+                    <span class="qa-pill trace">semantic_alias</span>
+                    <span class="qa-pill ok">flywheel input</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> no_answer_in_book / in-scope extension</div>
+              <div><b>Proof:</b> semantic_alias -> 音频源</div>
+            </div>
+          </article>
+
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge flywheel">治理飞轮</span>
+              <h3>如何连接唱片播放机？</h3>
+              <p>展示“相邻但不明文支持”的处理：不误判无关，也不伪造厂家支持。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-turntable-boundary.png" data-alt="PossOnto QA screenshot: turntable boundary answer">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">boundary answer / manual vs common knowledge</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">如何连接唱片播放机？</div>
+                  <div class="qa-answer">手册没有验证“唱片机”这个设备类型。若唱机输出为线级信号，可参考 <mark>AUX IN</mark>；若是 phono 输出，通常需要唱放。</div>
+                  <div class="qa-evidence"><strong>Manual evidence</strong> AUX IN 支持 3.5 mm 或 RCA 立体声输入。</div>
+                  <div class="qa-evidence"><strong>Unverified extension</strong> phono/line-level 是外部工程常识，需显式标注。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill warn">in_scope_extension</span>
+                    <span class="qa-pill trace">manual/common split</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> 说明手册未验证；提醒线级/唱放条件</div>
+              <div><b>Proof:</b> 明确区分书内证据和外部工程常识</div>
+            </div>
+          </article>
+
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge recall">多模态证据</span>
+              <h3>图 2-12 中孔组的位置度是多少？</h3>
+              <p>展示图像区域、文字规则和表格证据合并，回答不是来自单一 OCR 文本。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-pmi-visual-evidence.png" data-alt="PossOnto QA screenshot: PMI visual evidence">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">multimodal evidence / PMI drawing</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">图 2-12 中孔组的位置度是多少？</div>
+                  <div class="qa-answer">答案来自图内 FCF 标注与文本规则共同约束：<mark>位置度为 0.13，基准为 A/B/C</mark>。</div>
+                  <div class="qa-evidence"><strong>[figure region]</strong> 高亮 FCF 框：position tolerance + datum references。</div>
+                  <div class="qa-evidence"><strong>[text/table]</strong> 规则段和表格确认同一符号语义。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill ok">visual evidence</span>
+                    <span class="qa-pill trace">page region</span>
+                    <span class="qa-pill trace">cross-modal</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> 位置度与基准引用来自图内标注</div>
+              <div><b>Proof:</b> image region + text rule + table rule</div>
+            </div>
+          </article>
+
+          <article class="scenario">
+            <div class="scenario-top">
+              <span class="badge grounded">审计链</span>
+              <h3>这个答案依赖哪些页、哪些 KG 边、哪些审查状态？</h3>
+              <p>展示回答不是孤立文本，而是可追溯到 artifact、KG、patch 和 reviewer decision。</p>
+            </div>
+            <div class="shot-slot" data-shot="assets/qa-audit-trail.png" data-alt="PossOnto QA screenshot: audit trail">
+              <div class="qa-window">
+                <div class="qa-bar">
+                  <span class="qa-dot"></span><span class="qa-dot"></span><span class="qa-dot"></span>
+                  <span class="qa-address">audit trail / computation dependency graph</span>
+                </div>
+                <div class="qa-body">
+                  <div class="qa-question">这个答案依赖哪些页、哪些 KG 边、哪些审查状态？</div>
+                  <div class="qa-answer">系统展示 claim -> evidence refs -> KG edge -> patch/reviewer 状态，回答可回放，冲突不静默。</div>
+                  <div class="qa-evidence"><strong>Refs</strong> tvspeaker.md#24, #37, #48; page render; entity registry ids。</div>
+                  <div class="qa-evidence"><strong>Review</strong> generated + patch + decision.json 形成可追溯链路。</div>
+                  <div class="qa-footer">
+                    <span class="qa-pill ok">traceable</span>
+                    <span class="qa-pill trace">reviewed/provisional</span>
+                    <span class="qa-pill warn">needs_human when conflict</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="mini-ui">
+              <div><b>Expected:</b> source ref / relation / review state</div>
+              <div><b>Proof:</b> computation dependency graph 可解释</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="workflow" class="workflow" aria-labelledby="workflow-title">
+        <p class="eyebrow">Governance flywheel</p>
+        <h2 id="workflow-title">越用越准，不是越聊越散。</h2>
+        <p class="lead">用户问题不是一次性日志，而是治理信号：别名、缺边、证据缺口和拒答边界会进入受控资产，形成可复用的真相累积。</p>
+
+        <div class="workflow-steps">
+          <div class="step">
+            <b>1</b>
+            <strong>真实问题暴露缺口</strong>
+            <span>例如 CD 播放器没有字面命中，但应归入外部音频源。</span>
+          </div>
+          <div class="step">
+            <b>2</b>
+            <strong>系统留下诊断</strong>
+            <span>query、top-k、verdict、contact path、证据状态都可复查。</span>
+          </div>
+          <div class="step">
+            <b>3</b>
+            <strong>治理补丁入库</strong>
+            <span>alias、entity registry、relation candidate、review patch 受控更新。</span>
+          </div>
+          <div class="step">
+            <b>4</b>
+            <strong>评测固化</strong>
+            <span>失败样例变成 regression case，防止下次退化。</span>
+          </div>
+          <div class="step">
+            <b>5</b>
+            <strong>下次直接命中</strong>
+            <span>同类问题进入正确拓扑路径，答案边界更清楚。</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="infographic" aria-labelledby="infographic-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Architecture view</p>
+            <h2 id="infographic-title">From Naive RAG to Governed KG-RAG</h2>
+          </div>
+          <p>PossOnto 在向量召回之上加入知识拓扑、证据约束和审查回路，用可验证的结构承载企业语义资产。</p>
+        </div>
+        <img src="assets/possonto-kg-rag-client-infographic.png" alt="From Naive RAG to Governed KG-RAG architecture infographic">
+      </section>
+
+      <section class="cta">
+        <div>
+          <h2>从一次问答，进入可治理的企业知识系统。</h2>
+          <p>PossOnto 把真实问题转化为证据链、知识路径、审查状态和回归样例，让企业文档问答从“像是答对了”走向“可以被验证”。</p>
+        </div>
+        <a class="button" href="#scenarios">回到截图位</a>
+      </section>
+    </main>
+
+    <footer>
+      <span>PossOnto · Governed KG-RAG</span>
+      <span>Governed KG-RAG for evidence-bound enterprise answers</span>
+    </footer>
+  </div>
+  <script>
+    document.querySelectorAll('.shot-slot[data-shot]').forEach(slot => {
+      const src = slot.getAttribute('data-shot');
+      const probe = new Image();
+      probe.onload = () => {
+        const img = document.createElement('img');
+        img.className = 'shot-image';
+        img.src = src;
+        img.alt = slot.getAttribute('data-alt') || 'PossOnto QA screenshot';
+        slot.replaceWith(img);
+      };
+      probe.src = src;
+    });
+  </script>
+</body>
+</html>
